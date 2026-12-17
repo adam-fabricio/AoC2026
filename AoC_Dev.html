@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>AoC Dev Studio - JS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      background-color: #181818;
+      color: #e0e0e0;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2d2d2d;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 { color: #61dafb; margin: 0; font-size: 1.6rem; }
+    .badge {
+      background: #252526;
+      border: 1px solid #3c3c3c;
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: #9cdcfe;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+      color: #cccccc;
+    }
+    textarea {
+      width: 100%;
+      background: #222222;
+      color: #d4d4d4;
+      border: 1px solid #383838;
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 14px;
+      resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: #61dafb; }
+    .input-box { height: 140px; }
+    .code-box {
+      height: 290px;
+      background: #121212;
+      color: #9cdcfe;
+      line-height: 1.5;
+      tab-size: 2;
+      margin-bottom: 1.2rem;
+    }
+    .botoes {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+    }
+    button {
+      padding: 0.65rem 1.3rem;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    button:hover { filter: brightness(1.12); }
+    .btn-teste { background-color: #2ea043; color: white; }
+    .btn-oficial { background-color: #1f6feb; color: white; }
+    .btn-salvar { background-color: #8957e5; color: white; margin-left: auto; }
+    #saida {
+      background: #121212;
+      border: 1px solid #383838;
+      border-radius: 6px;
+      padding: 1rem;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      min-height: 85px;
+      white-space: pre-wrap;
+      color: #4ec9b0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛠️ AoC Dev Studio - JS</h1>
+    <span class="badge">Modo Desenvolvimento</span>
+  </header>
+
+  <div class="grid">
+    <div>
+      <label for="entradaTeste">Entrada de Teste (Exemplo):</label>
+      <textarea id="entradaTeste" class="input-box" placeholder="Cole aqui o exemplo pequeno do enunciado..."></textarea>
+    </div>
+    <div>
+      <label for="entradaOficial">Entrada Padrão (Input Oficial):</label>
+      <textarea id="entradaOficial" class="input-box" placeholder="Cole aqui o seu input completo..."></textarea>
+    </div>
+  </div>
+
+  <div>
+    <label for="editorCodigo">Código da Função <code>resolver(inputTexto)</code> (suporta tecla Tab):</label>
+    <textarea id="editorCodigo" class="code-box" spellcheck="false">function resolver(inputTexto) {
+  const linhas = inputTexto.trim().split(/\r?\n/);
+
+  // --- LÓGICA DA PARTE 1 ---
+  let parte1 = 0;
+  for (const linha of linhas) {
+    parte1++;
+  }
+
+  // --- LÓGICA DA PARTE 2 ---
+  let parte2 = "Não implementado ainda";
+
+  return {
+    parte1: parte1,
+    parte2: parte2
+  };
+}</textarea>
+  </div>
+
+  <div class="botoes">
+    <button type="button" class="btn-teste" onclick="executar('entradaTeste')">▶ Rodar Teste</button>
+    <button type="button" class="btn-oficial" onclick="executar('entradaOficial')">▶ Rodar Oficial</button>
+    <button type="button" class="btn-salvar" onclick="exportarHTML()">💾 Exportar HTML Final</button>
+  </div>
+
+  <label>Saída / Resultado:</label>
+  <div id="saida">Aguardando execução...</div>
+
+  <script>
+    // Suporte à tecla TAB no editor
+    document.getElementById('editorCodigo').addEventListener('keydown', function(e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const inicio = this.selectionStart;
+        const fim = this.selectionEnd;
+        this.value = this.value.substring(0, inicio) + "  " + this.value.substring(fim);
+        this.selectionStart = this.selectionEnd = inicio + 2;
+      }
+    });
+
+    // Executa o código digitado no editor
+    function executar(idCampo) {
+      const texto = document.getElementById(idCampo).value;
+      const codigoUsuario = document.getElementById("editorCodigo").value;
+      const caixaSaida = document.getElementById("saida");
+
+      if (!texto.trim()) {
+        caixaSaida.style.color = "#f85149";
+        caixaSaida.textContent = "Erro: O campo de entrada selecionado está vazio!";
+        return;
+      }
+
+      try {
+        const criarFuncao = new Function(codigoUsuario + "\nreturn resolver;");
+        const resolver = criarFuncao();
+
+        const inicio = performance.now();
+        const resultado = resolver(texto);
+        const fim = performance.now();
+        const tempo = (fim - inicio).toFixed(3);
+
+        caixaSaida.style.color = "#4ec9b0";
+        caixaSaida.textContent =
+          "Parte 1: " + resultado.parte1 + "\n" +
+          "Parte 2: " + resultado.parte2 + "\n\n" +
+          "⏱ Tempo de execução: " + tempo + " ms";
+      } catch (erro) {
+        caixaSaida.style.color = "#f85149";
+        caixaSaida.textContent = "Erro no código:\n" + (erro.stack || erro.message);
+      }
+    }
+
+    function escaparHTML(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Exporta o HTML limpo (sem editor visível)
+    function exportarHTML() {
+      const teste = escaparHTML(document.getElementById("entradaTeste").value);
+      const oficial = escaparHTML(document.getElementById("entradaOficial").value);
+
+      const regexFechamento = new RegExp("</scr" + "ipt>", "gi");
+      const codigo = document.getElementById("editorCodigo").value.replace(regexFechamento, "<\\/script>");
+
+      const nomeArquivo = prompt("Nome do arquivo para salvar (sem .html):", "aoc-dia01");
+      if (!nomeArquivo) return;
+
+      const tagScriptAbre = "<scr" + "ipt>";
+      const tagScriptFecha = "</scr" + "ipt>";
+
+      const htmlFinal = [
+        '<!DOCTYPE html>',
+        '<html lang="pt-BR">',
+        '<head>',
+        '  <meta charset="UTF-8">',
+        '  <title>Solução - ' + escaparHTML(nomeArquivo) + '</title>',
+        '  <style>',
+        '    * { box-sizing: border-box; }',
+        '    body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1.25rem; background-color: #181818; color: #e0e0e0; }',
+        '    h1 { color: #61dafb; margin-bottom: 1.5rem; font-size: 1.6rem; }',
+        '    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem; }',
+        '    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; color: #cccccc; }',
+        '    textarea { width: 100%; height: 180px; background: #222222; color: #d4d4d4; border: 1px solid #383838; border-radius: 6px; padding: 0.75rem; font-family: Consolas, monospace; font-size: 14px; resize: vertical; }',
+        '    textarea:focus { outline: none; border-color: #61dafb; }',
+        '    .botoes { display: flex; gap: 0.8rem; margin-bottom: 1.5rem; }',
+        '    button { padding: 0.65rem 1.3rem; font-size: 14px; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; }',
+        '    button:hover { filter: brightness(1.12); }',
+        '    .btn-teste { background-color: #2ea043; color: white; }',
+        '    .btn-oficial { background-color: #1f6feb; color: white; }',
+        '    #saida { background: #121212; border: 1px solid #383838; border-radius: 6px; padding: 1rem; font-family: Consolas, monospace; font-size: 14px; min-height: 85px; white-space: pre-wrap; color: #4ec9b0; }',
+        '  </style>',
+        '</head>',
+        '<body>',
+        '  <h1>🎄 Advent of Code - ' + escaparHTML(nomeArquivo) + '</h1>',
+        '  <div class="grid">',
+        '    <div>',
+        '      <label for="entradaTeste">Entrada de Teste (Exemplo):</label>',
+        '      <textarea id="entradaTeste">' + teste + '</textarea>',
+        '    </div>',
+        '    <div>',
+        '      <label for="entradaOficial">Entrada Padrão (Input Oficial):</label>',
+        '      <textarea id="entradaOficial">' + oficial + '</textarea>',
+        '    </div>',
+        '  </div>',
+        '  <div class="botoes">',
+        '    <button type="button" class="btn-teste" onclick="executar(\'entradaTeste\')">▶ Rodar com Entrada Teste</button>',
+        '    <button type="button" class="btn-oficial" onclick="executar(\'entradaOficial\')">▶ Rodar com Entrada Padrão</button>',
+        '  </div>',
+        '  <label>Saída / Resultado:</label>',
+        '  <div id="saida">Aguardando execução...</div>',
+        '',
+        '  ' + tagScriptAbre,
+        codigo,
+        '',
+        '    function executar(idCampo) {',
+        '      const texto = document.getElementById(idCampo).value;',
+        '      const caixaSaida = document.getElementById("saida");',
+        '      if (!texto.trim()) {',
+        '        caixaSaida.style.color = "#f85149";',
+        '        caixaSaida.textContent = "Erro: O campo de entrada selecionado está vazio!";',
+        '        return;',
+        '      }',
+        '      try {',
+        '        const inicio = performance.now();',
+        '        const resultado = resolver(texto);',
+        '        const fim = performance.now();',
+        '        const tempo = (fim - inicio).toFixed(3);',
+        '        caixaSaida.style.color = "#4ec9b0";',
+        '        caixaSaida.textContent = "Parte 1: " + resultado.parte1 + "\\nParte 2: " + resultado.parte2 + "\\n\\n⏱ Tempo de execução: " + tempo + " ms";',
+        '      } catch (erro) {',
+        '        caixaSaida.style.color = "#f85149";',
+        '        caixaSaida.textContent = "Erro no código:\\n" + (erro.stack || erro.message);',
+        '      }',
+        '    }',
+        '  ' + tagScriptFecha,
+        '</body>',
+        '</html>'
+      ].join('\n');
+
+      const blob = new Blob([htmlFinal], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = nomeArquivo.endsWith(".html") ? nomeArquivo : nomeArquivo + ".html";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+
+</body>
+</html>
+
